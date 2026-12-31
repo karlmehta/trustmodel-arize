@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "trustmodel-arize"
+version = "0.1.0"
+description = "TrustModel compliance trust scoring for Arize Phoenix observability"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = ["trustmodel>=3.0.0", "arize-phoenix>=4.0.0", "opentelemetry-api>=1.20.0"]
+
+[project.urls]
+Homepage = "https://trustmodel.ai/developers/arize"
+Repository = "https://github.com/karlmehta/trustmodel-arize"
