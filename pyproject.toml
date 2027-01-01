@@ -1,16 +1,27 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
-build-backend = "setuptools.backends.legacy:build"
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
 
 [project]
 name = "trustmodel-arize"
-version = "0.1.0"
-description = "TrustModel compliance trust scoring for Arize Phoenix observability"
+version = "0.2.0"
+description = "TrustModel trust scoring for Arize Phoenix evals"
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
 requires-python = ">=3.10"
-dependencies = ["trustmodel>=3.0.0", "arize-phoenix>=4.0.0", "opentelemetry-api>=1.20.0"]
+dependencies = [
+    "arize-phoenix-evals>=2.0",
+    # Not on PyPI yet. Replace with "trustmodel-evals>=0.2.0" once published;
+    # PyPI rejects uploads that depend on a git URL.
+    "trustmodel-evals @ git+https://github.com/karlmehta/trustmodel-evals",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
 
 [project.urls]
 Homepage = "https://trustmodel.ai/developers/arize"
 Repository = "https://github.com/karlmehta/trustmodel-arize"
+
+[tool.setuptools.packages.find]
+where = ["src"]

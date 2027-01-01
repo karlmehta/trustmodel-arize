@@ -1,56 +1,33 @@
 # trustmodel-arize
 
-**TrustModel + Arize Phoenix — compliance trust scoring enriched into every Phoenix span.**
+Add a TrustScore to Arize Phoenix evals.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![TrustScore](https://trustmodel.ai/badge/trustmodel-arize.svg)](https://trustmodel.ai/agents/trustmodel-arize)
-
-Arize Phoenix is excellent at detecting model drift. TrustModel adds compliance drift — when your HIPAA safety score or ECOA fairness score degrades, you need to know before it becomes a regulatory issue. TrustScore appears as a custom `trustmodel.*` attribute on every Phoenix span.
-
-## Quick Start
+## Install
 
 ```bash
-pip install trustmodel arize-phoenix
+pip install git+https://github.com/karlmehta/trustmodel-arize
 ```
+
+## Use
 
 ```python
-from trustmodel import auto_init
-import phoenix as px
+from phoenix.evals import evaluate_dataframe
+from trustmodel_arize import trust_score_evaluator
 
-px.launch_app()
-auto_init(api_key="tm-...")  # adds trustmodel.* attributes to every Phoenix span
-
-# Every span now carries:
-# trustmodel.trust_score: 87
-# trustmodel.safety: 0.92
-# trustmodel.fairness: 0.78
-# trustmodel.compliance: 0.85
-# trustmodel.flags: "ECOA_ADVERSE_ACTION"
+# df has "input" and "output" columns
+results = evaluate_dataframe(df, [trust_score_evaluator(frameworks=["ecoa"])])
+print(results["trust_score_score"])
 ```
 
-## Phoenix Evaluator
+Each row gets a 0-100 score, a label listing flagged frameworks, and dimension
+scores in the metadata.
 
-```python
-from phoenix.evals import run_evals
-from trustmodel_arize import TrustModelEvaluator
+Scoring uses an LLM judge on your own `OPENAI_API_KEY`: 10 calls per output,
+plus one per framework. The text goes to the judge model, so check your data
+agreements before sending PHI.
 
-results = run_evals(
-    dataframe=traces_df,
-    evaluators=[TrustModelEvaluator(frameworks=["HIPAA", "ECOA"])]
-)
-```
+Frameworks: `hipaa`, `ecoa`, `fcra`, `nyc_ll144`, `eu_ai_act`, `nist_ai_rmf`.
 
-## Who uses this
+Scores are an automated review signal, not a legal compliance finding.
 
-- ML Platform teams using Arize Phoenix — compliance signals in the same Phoenix workspace, no context switch
-- Enterprise AI teams in regulated industries — TrustScore attribute makes Phoenix traces auditable for HIPAA/ECOA
-- MLOps engineers setting up Phoenix evaluators — compliance scorers alongside built-in Phoenix hallucination/QA evals
-
-## Related
-
-- [trustmodel-evals](https://github.com/karlmehta/trustmodel-evals) — Braintrust-compatible compliance scorers
-- [trustmodel.ai/developers/arize](https://trustmodel.ai/developers/arize) — Full integration guide
-
----
-
-Built with ❤️ by [TrustModel.ai](https://trustmodel.ai) — the AI Assurance Control Plane.
+MIT licensed.
